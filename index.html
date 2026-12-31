@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>RutaGo Mensajero · v9 (Sync Real)</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root { --bg: #0c0e12; --card: #151820; --card-2: #1c202b; --border: #272c3a; --text: #f4f6fa; --muted: #98a2b3; --accent: #e0a94f; --accent-ink: #111111; --accent-soft: rgba(224, 169, 79, 0.15); --green: #34d399; --green-bg: rgba(52, 211, 153, 0.15); --blue: #60a5fa; --blue-bg: rgba(96, 165, 250, 0.15); --red: #f87171; --red-bg: rgba(248, 113, 113, 0.15); --yellow: #fbbf24; --yellow-bg: rgba(251, 191, 36, 0.16); --gray: #94a3b8; --gray-bg: rgba(148, 163, 184, 0.16); --purple: #c084fc; --purple-bg: rgba(192, 132, 252, 0.15); --header-bg: rgba(12, 14, 18, 0.94); --waze: #0284c7; --maps: #2563eb; }
+    [data-theme="marfil"] { --bg: #f6f3ec; --card: #fffdf9; --card-2: #efeae0; --border: #ddd4c2; --text: #1f2328; --muted: #5c6370; --accent: #9a6718; --accent-ink: #ffffff; --accent-soft: rgba(154, 103, 24, 0.12); --green: #15803d; --green-bg: rgba(21, 128, 61, 0.12); --blue: #1d4ed8; --blue-bg: rgba(29, 78, 216, 0.12); --red: #b91c1c; --red-bg: rgba(185, 28, 28, 0.12); --yellow: #b45309; --yellow-bg: rgba(180, 83, 9, 0.13); --gray: #475569; --gray-bg: rgba(71, 85, 105, 0.12); --purple: #6d28d9; --purple-bg: rgba(109, 40, 217, 0.12); --header-bg: rgba(246, 243, 236, 0.96); }
+    [data-theme="dia_limpio"] { --bg: #f4f6f9; --card: #ffffff; --card-2: #e9eef5; --border: #cbd5e1; --text: #0f172a; --muted: #475569; --accent: #0f766e; --accent-ink: #ffffff; --accent-soft: rgba(15, 118, 110, 0.12); --green: #15803d; --green-bg: rgba(21, 128, 61, 0.12); --blue: #1d4ed8; --blue-bg: rgba(29, 78, 216, 0.12); --red: #b91c1c; --red-bg: rgba(185, 28, 28, 0.12); --yellow: #b45309; --yellow-bg: rgba(180, 83, 9, 0.13); --gray: #475569; --gray-bg: rgba(71, 85, 105, 0.12); --purple: #6d28d9; --purple-bg: rgba(109, 40, 217, 0.12); --header-bg: rgba(244, 246, 249, 0.96); }
+    [data-theme="nube_fria"] { --bg: #eef2f6; --card: #f9fbfd; --card-2: #e2e8f0; --border: #cbd5e1; --text: #1e293b; --muted: #64748b; --accent: #2563eb; --accent-ink: #ffffff; --accent-soft: rgba(37, 99, 235, 0.12); --green: #047857; --green-bg: rgba(4, 120, 87, 0.12); --blue: #1d4ed8; --blue-bg: rgba(29, 78, 216, 0.12); --red: #be123c; --red-bg: rgba(190, 18, 60, 0.12); --yellow: #b45309; --yellow-bg: rgba(180, 83, 9, 0.13); --gray: #475569; --gray-bg: rgba(71, 85, 105, 0.12); --purple: #6d28d9; --purple-bg: rgba(109, 40, 217, 0.12); --header-bg: rgba(238, 242, 246, 0.96); }
+    [data-theme="arena_suave"] { --bg: #f3ede2; --card: #fcf9f2; --card-2: #e6dcc8; --border: #d4c5a9; --text: #292218; --muted: #6e604c; --accent: #b45309; --accent-ink: #ffffff; --accent-soft: rgba(180, 83, 9, 0.12); --green: #166534; --green-bg: rgba(22, 101, 52, 0.12); --blue: #1e40af; --blue-bg: rgba(30, 64, 175, 0.12); --red: #991b1b; --red-bg: rgba(153, 27, 27, 0.12); --yellow: #a16207; --yellow-bg: rgba(161, 98, 7, 0.13); --gray: #57534e; --gray-bg: rgba(87, 83, 78, 0.12); --purple: #6d28d9; --purple-bg: rgba(109, 40, 217, 0.12); --header-bg: rgba(243, 237, 226, 0.96); }
+    [data-theme="menta_taller"] { --bg: #edf7f4; --card: #fbfffe; --card-2: #d8eee7; --border: #b7ddd2; --text: #132a24; --muted: #4b6b62; --accent: #059669; --accent-ink: #ffffff; --accent-soft: rgba(5, 150, 105, 0.12); --green: #15803d; --green-bg: rgba(21, 128, 61, 0.12); --blue: #0369a1; --blue-bg: rgba(3, 105, 161, 0.12); --red: #b91c1c; --red-bg: rgba(185, 28, 28, 0.12); --yellow: #b45309; --yellow-bg: rgba(180, 83, 9, 0.13); --gray: #475569; --gray-bg: rgba(71, 85, 105, 0.12); --purple: #6d28d9; --purple-bg: rgba(109, 40, 217, 0.12); --header-bg: rgba(237, 247, 244, 0.96); }
+    [data-theme="cielo_claro"] { --bg: #edf5fc; --card: #fcfeff; --card-2: #d7e9f8; --border: #b6d6f0; --text: #0f2942; --muted: #496785; --accent: #0284c7; --accent-ink: #ffffff; --accent-soft: rgba(2, 132, 199, 0.12); --green: #15803d; --green-bg: rgba(21, 128, 61, 0.12); --blue: #1d4ed8; --blue-bg: rgba(29, 78, 216, 0.12); --red: #b91c1c; --red-bg: rgba(185, 28, 28, 0.12); --yellow: #b45309; --yellow-bg: rgba(180, 83, 9, 0.13); --gray: #475569; --gray-bg: rgba(71, 85, 105, 0.12); --purple: #6d28d9; --purple-bg: rgba(109, 40, 217, 0.12); --header-bg: rgba(237, 245, 252, 0.96); }
+    [data-theme="lavanda_dia"] { --bg: #f3f1fa; --card: #fcfbfe; --card-2: #e4def5; --border: #ccc2ea; --text: #241d3d; --muted: #5d5380; --accent: #7c3aed; --accent-ink: #ffffff; --accent-soft: rgba(124, 58, 237, 0.12); --green: #15803d; --green-bg: rgba(21, 128, 61, 0.12); --blue: #2563eb; --blue-bg: rgba(37, 99, 235, 0.12); --red: #be123c; --red-bg: rgba(190, 18, 60, 0.12); --yellow: #b45309; --yellow-bg: rgba(180, 83, 9, 0.13); --gray: #475569; --gray-bg: rgba(71, 85, 105, 0.12); --purple: #6d28d9; --purple-bg: rgba(109, 40, 217, 0.12); --header-bg: rgba(243, 241, 250, 0.96); }
+    [data-theme="rosa_cuarzo"] { --bg: #fbf1f4; --card: #fffcfd; --card-2: #f4dde4; --border: #e5c3ce; --text: #361924; --muted: #784c5d; --accent: #db2777; --accent-ink: #ffffff; --accent-soft: rgba(219, 39, 119, 0.12); --green: #15803d; --green-bg: rgba(21, 128, 61, 0.12); --blue: #1d4ed8; --blue-bg: rgba(29, 78, 216, 0.12); --red: #b91c1c; --red-bg: rgba(185, 28, 28, 0.12); --yellow: #b45309; --yellow-bg: rgba(180, 83, 9, 0.13); --gray: #57534e; --gray-bg: rgba(87, 83, 78, 0.12); --purple: #7e22ce; --purple-bg: rgba(126, 34, 206, 0.12); --header-bg: rgba(251, 241, 244, 0.96); }
+    [data-theme="salvia_fresca"] { --bg: #f1f5ef; --card: #fbfdf9; --card-2: #dfe8da; --border: #c3d2ba; --text: #1e2a1b; --muted: #556650; --accent: #4d7c0f; --accent-ink: #ffffff; --accent-soft: rgba(77, 124, 15, 0.12); --green: #15803d; --green-bg: rgba(21, 128, 61, 0.12); --blue: #1d4ed8; --blue-bg: rgba(29, 78, 216, 0.12); --red: #b91c1c; --red-bg: rgba(185, 28, 28, 0.12); --yellow: #b45309; --yellow-bg: rgba(180, 83, 9, 0.13); --gray: #475569; --gray-bg: rgba(71, 85, 105, 0.12); --purple: #6d28d9; --purple-bg: rgba(109, 40, 217, 0.12); --header-bg: rgba(241, 245, 239, 0.96); }
+    [data-theme="limon_suave"] { --bg: #f8f7eb; --card: #fffffa; --card-2: #ece9ce; --border: #d7d2a8; --text: #2a2815; --muted: #68633d; --accent: #a16207; --accent-ink: #ffffff; --accent-soft: rgba(161, 98, 7, 0.12); --green: #15803d; --green-bg: rgba(21, 128, 61, 0.12); --blue: #1d4ed8; --blue-bg: rgba(29, 78, 216, 0.12); --red: #b91c1c; --red-bg: rgba(185, 28, 28, 0.12); --yellow: #b45309; --yellow-bg: rgba(180, 83, 9, 0.13); --gray: #475569; --gray-bg: rgba(71, 85, 105, 0.12); --purple: #6d28d9; --purple-bg: rgba(109, 40, 217, 0.12); --header-bg: rgba(248, 247, 235, 0.96); }
+    [data-theme="durazno_claro"] { --bg: #fcf3ec; --card: #fffdfb; --card-2: #f5e2d3; --border: #e6c6ae; --text: #331e12; --muted: #785540; --accent: #ea580c; --accent-ink: #ffffff; --accent-soft: rgba(234, 88, 12, 0.12); --green: #15803d; --green-bg: rgba(21, 128, 61, 0.12); --blue: #1d4ed8; --blue-bg: rgba(29, 78, 216, 0.12); --red: #b91c1c; --red-bg: rgba(185, 28, 28, 0.12); --yellow: #b45309; --yellow-bg: rgba(180, 83, 9, 0.13); --gray: #57534e; --gray-bg: rgba(87, 83, 78, 0.12); --purple: #6d28d9; --purple-bg: rgba(109, 40, 217, 0.12); --header-bg: rgba(252, 243, 236, 0.96); }
+    [data-theme="brisa_nordica"] { --bg: #e7eef2; --card: #f7fafc; --card-2: #d3dfe6; --border: #b3c5d0; --text: #1b2a33; --muted: #526875; --accent: #0e7490; --accent-ink: #ffffff; --accent-soft: rgba(14, 116, 144, 0.12); --green: #15803d; --green-bg: rgba(21, 128, 61, 0.12); --blue: #1d4ed8; --blue-bg: rgba(29, 78, 216, 0.12); --red: #b91c1c; --red-bg: rgba(185, 28, 28, 0.12); --yellow: #b45309; --yellow-bg: rgba(180, 83, 9, 0.13); --gray: #475569; --gray-bg: rgba(71, 85, 105, 0.12); --purple: #6d28d9; --purple-bg: rgba(109, 40, 217, 0.12); --header-bg: rgba(231, 238, 242, 0.96); }
+    [data-theme="pizarra_suave"] { --bg: #1c222d; --card: #252c3a; --card-2: #2f3849; --border: #3d485d; --text: #edf2f7; --muted: #a0aec0; --accent: #38bdf8; --accent-ink: #0b1924; --accent-soft: rgba(56, 189, 248, 0.15); --header-bg: rgba(28, 34, 45, 0.95); }
+    [data-theme="bosque_profundo"] { --bg: #101b16; --card: #172620; --card-2: #1f332b; --border: #2c463c; --text: #e8f3ee; --muted: #98b4a8; --accent: #4ade80; --accent-ink: #0b1e14; --accent-soft: rgba(74, 222, 128, 0.15); --header-bg: rgba(16, 27, 22, 0.95); }
+    [data-theme="oceano_noche"] { --bg: #0f1c2e; --card: #16273e; --card-2: #1e3452; --border: #2c476c; --text: #eaf2fb; --muted: #9cb2cc; --accent: #60a5fa; --accent-ink: #0b1728; --accent-soft: rgba(96, 165, 250, 0.15); --header-bg: rgba(15, 28, 46, 0.95); }
+    [data-theme="vino_tinto"] { --bg: #211216; --card: #2d181e; --card-2: #3b2028; --border: #532d38; --text: #f7ecee; --muted: #c7a9b0; --accent: #f472b6; --accent-ink: #240b16; --accent-soft: rgba(244, 114, 182, 0.15); --header-bg: rgba(33, 18, 22, 0.95); }
+    [data-theme="carbon_calido"] { --bg: #1c1815; --card: #26211d; --card-2: #332c27; --border: #473d36; --text: #f5efe9; --muted: #b8aba0; --accent: #fb923c; --accent-ink: #241205; --accent-soft: rgba(251, 146, 60, 0.15); --header-bg: rgba(28, 24, 21, 0.95); }
+    [data-theme="ciruela_noche"] { --bg: #191326; --card: #231b34; --card-2: #2e2445; --border: #423461; --text: #f2edfc; --muted: #b4a7d1; --accent: #c084fc; --accent-ink: #1c0d2b; --accent-soft: rgba(192, 132, 252, 0.15); --header-bg: rgba(25, 19, 38, 0.95); }
+    [data-theme="cobre_atelier"] { --bg: #1f1610; --card: #2b1f17; --card-2: #38281e; --border: #4f392b; --text: #f7efe8; --muted: #c4b0a2; --accent: #e5a96b; --accent-ink: #211206; --accent-soft: rgba(229, 169, 107, 0.15); --header-bg: rgba(31, 22, 16, 0.95); }
+    [data-theme="esmeralda_oscuro"] { --bg: #0f2120; --card: #152e2c; --card-2: #1d3d3b; --border: #2a5552; --text: #e8f6f5; --muted: #98bdb9; --accent: #2dd4bf; --accent-ink: #072220; --accent-soft: rgba(45, 212, 191, 0.15); --header-bg: rgba(15, 33, 32, 0.95); }
+    [data-theme="contraste_alto"] { --bg: #ffffff; --card: #ffffff; --card-2: #f1f5f9; --border: #0f172a; --text: #000000; --muted: #1e293b; --accent: #000000; --accent-ink: #ffffff; --accent-soft: rgba(0, 0, 0, 0.08); --green: #14532d; --green-bg: rgba(20, 83, 45, 0.14); --blue: #1e3a8a; --blue-bg: rgba(30, 58, 138, 0.14); --red: #7f1d1d; --red-bg: rgba(127, 29, 29, 0.14); --gray: #334155; --gray-bg: rgba(51, 65, 85, 0.14); --header-bg: #ffffff; }
+
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Inter', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-size: 15px; padding-bottom: 88px; }
+    header { position: sticky; top: 0; z-index: 30; background: var(--header-bg); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 11px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .driver-badge { display: flex; align-items: center; gap: 10px; }
+    .avatar { width: 36px; height: 36px; border-radius: 10px; background: var(--accent-soft); border: 1px solid var(--accent); color: var(--accent); font-weight: 800; display: grid; place-items: center; font-size: 15px; }
+    .driver-badge h1 { margin: 0; font-size: 14.5px; }
+    .driver-badge small { color: var(--muted); font-size: 11.5px; display: block; }
+    .header-actions { display: flex; align-items: center; gap: 6px; }
+    .theme-select { width: auto; padding: 6px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--card); color: var(--text); border: 1px solid var(--border); cursor: pointer; }
+    .sync-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--yellow); }
+    .dot.ok { background: var(--green); }
+    .dot.err { background: var(--red); }
+    main { max-width: 680px; margin: 12px auto; padding: 0 12px; display: grid; gap: 12px; }
+    .bar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
+    @media (max-width: 520px) { .bar { grid-template-columns: 1fr; } }
+    select, input, textarea { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; font-size: 14px; width: 100%; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+    @media (max-width: 520px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+    .stat { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 9px 8px; text-align: center; }
+    .stat span { font-size: 11px; color: var(--muted); display: block; }
+    .stat strong { font-size: 16px; margin-top: 2px; display: block; }
+    .section-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .sec-tab { background: var(--card); border: 1px solid var(--border); color: var(--muted); padding: 9px 6px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .sec-tab.active { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+    .group-banner { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; border-radius: 10px; background: var(--card-2); border: 1px solid var(--border); font-size: 12px; font-weight: 800; }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; background: var(--card); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(3, 1fr); padding: 6px 8px env(safe-area-inset-bottom, 8px); }
+    .bottom-nav button { background: transparent; border: none; color: var(--muted); padding: 8px 4px; font-size: 12px; font-weight: 700; border-radius: 10px; cursor: pointer; }
+    .bottom-nav button.active { color: var(--accent); background: var(--accent-soft); }
+    .stop-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 13px; display: grid; gap: 9px; }
+    .stop-card.st-card-listo { border-left: 5px solid var(--gray); }
+    .stop-card.st-card-en_ruta { border-left: 5px solid var(--yellow); }
+    .stop-card.st-card-entregado { border-left: 5px solid var(--green); }
+    .stop-card.st-card-no_entregado { border-left: 5px solid var(--red); }
+    .stop-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .client-name { font-size: 16.5px; font-weight: 800; line-height: 1.2; margin-top: 4px; }
+    .money-pill { background: var(--green-bg); color: var(--green); border: 1px solid currentColor; padding: 5px 10px; border-radius: 10px; font-weight: 800; font-size: 13.5px; white-space: nowrap; }
+    .money-pill.paid { background: var(--blue-bg); color: var(--blue); }
+    .info-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 13.5px; line-height: 1.45; display: grid; gap: 4px; }
+    .muted { color: var(--muted); }
+    .nav-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .nav-grid.agency-grid { grid-template-columns: repeat(2, 1fr); }
+    .act-btn { border: 1px solid var(--border); background: var(--card-2); color: var(--text); padding: 9px 5px; border-radius: 10px; font-size: 12px; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+    .act-btn.waze { color: var(--waze); } .act-btn.maps { color: var(--maps); } .act-btn.wa { color: var(--green); }
+    .semaforo-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .btn { border: 1px solid var(--border); background: var(--card-2); color: var(--text); padding: 10px 8px; border-radius: 10px; font-weight: 700; font-size: 12.5px; cursor: pointer; }
+    .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    .btn.gray { background: var(--gray-bg); color: var(--gray); } .btn.yellow { background: var(--yellow-bg); color: var(--yellow); } .btn.green { background: var(--green-bg); color: var(--green); } .btn.red { background: var(--red-bg); color: var(--red); }
+    .btn.selected-state { box-shadow: 0 0 0 2px currentColor; }
+    .badge { padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; display: inline-block; }
+    .badge-agency { background: var(--purple-bg); color: var(--purple); }
+    .st-listo { background: var(--gray-bg); color: var(--gray); } .st-en_ruta { background: var(--yellow-bg); color: var(--yellow); } .st-entregado { background: var(--green-bg); color: var(--green); } .st-no_entregado { background: var(--red-bg); color: var(--red); }
+    dialog { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 16px; padding: 18px; width: 94%; max-width: 440px; }
+    dialog::backdrop { background: rgba(0,0,0,0.65); }
+    label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; }
+
+    .done-summary { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .done-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+    .done-box small { color: var(--muted); font-size: 11px; display: block; }
+    .done-box strong { font-size: 15px; display: block; margin-top: 2px; }
+    .done-meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; color: var(--muted); }
+    .done-chip { background: var(--card-2); border: 1px solid var(--border); border-radius: 8px; padding: 3px 8px; color: var(--text); font-weight: 600; }
+    .receipt-link { color: var(--green); font-weight: 700; text-decoration: none; font-size: 12px; }
+    .section-tabs { grid-template-columns: repeat(4, 1fr); }
+
+    .hidden { display: none !important; }
+    #toast { position: fixed; top: 66px; left: 50%; transform: translateX(-50%); z-index: 60; background: var(--card-2); border: 1px solid var(--accent); color: var(--text); padding: 9px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none; transition: 0.2s; white-space: nowrap; }
+    #toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+<header>
+  <div class="driver-badge">
+    <div class="avatar">R</div>
+    <div><h1 id="driverHeaderName">RutaGo Mensajero</h1><small id="driverHeaderSub">Sincronizado con Oficina</small></div>
+  </div>
+  <div class="header-actions">
+    <select id="themeSelect" class="theme-select" onchange="applyTheme(this.value)">
+      <optgroup label="Claros">
+        <option value="marfil">☀️ Papel Marfil</option><option value="dia_limpio">☀️ Día Limpio</option><option value="nube_fria">☀️ Nube Fría</option><option value="arena_suave">☀️ Arena Suave</option><option value="menta_taller">☀️ Menta Taller</option><option value="cielo_claro">☀️ Cielo Claro</option><option value="lavanda_dia">☀️ Lavanda Día</option><option value="rosa_cuarzo">☀️ Rosa Cuarzo</option><option value="salvia_fresca">☀️ Salvia Fresca</option><option value="limon_suave">☀️ Limón Suave</option><option value="durazno_claro">☀️ Durazno Claro</option><option value="brisa_nordica">☀️ Brisa Nórdica</option><option value="contraste_alto">☀️ Contraste Alto</option>
+      </optgroup>
+      <optgroup label="Oscuros">
+        <option value="atelier_oscuro">🌙 Oscuro</option><option value="pizarra_suave">🌙 Pizarra</option><option value="bosque_profundo">🌙 Bosque</option><option value="oceano_noche">🌙 Océano</option><option value="vino_tinto">🌙 Vino</option><option value="carbon_calido">🌙 Carbón</option><option value="ciruela_noche">🌙 Ciruela</option><option value="cobre_atelier">🌙 Cobre</option><option value="esmeralda_oscuro">🌙 Esmeralda</option>
+      </optgroup>
+    </select>
+    <button class="sync-btn" onclick="manualSync()"><span id="syncDot" class="dot"></span><span id="syncLabel">Conectando</span></button>
+  </div>
+</header>
+
+<main>
+  <div class="bar">
+    <select id="driverSelect" onchange="onDriverChange()"></select>
+    <select id="scopeSelect" onchange="render()">
+      <option value="todos_oficina">Todos los de Oficina (activos)</option>
+      <option value="mis_ruta">Solo Listos / En ruta</option>
+      <option value="hoy_completados">Entregados / Reentregas</option>
+    </select>
+  </div>
+
+  <section class="stats" id="statsBar"></section>
+
+  <section id="view-ruta" style="display:grid; gap:10px;">
+    <div class="section-tabs">
+      <button id="sec-prioridad" class="sec-tab active" onclick="switchSection('prioridad')">Todo ordenado</button>
+      <button id="sec-interior" class="sec-tab" onclick="switchSection('interior')">Interior / Agencias</button>
+      <button id="sec-locales" class="sec-tab" onclick="switchSection('locales')">Locales (Calle)</button>
+      <button id="sec-realizadas" class="sec-tab" onclick="switchSection('realizadas')">Realizadas</button>
+    </div>
+    <div id="routeSections" style="display:grid; gap:10px;"></div>
+  </section>
+
+  <section id="view-oficina" class="hidden" style="display:grid; gap:10px;">
+    <input id="officeSearch" placeholder="Buscar por cliente, provincia, agencia o sector..." oninput="render()" />
+    <div id="officeList" style="display:grid; gap:10px;"></div>
+  </section>
+
+  <section id="view-cuadre" class="hidden" style="display:grid; gap:10px;">
+    <div class="stop-card" id="cashSummaryCard"></div>
+    <button class="btn primary" onclick="copyShiftReport()">Copiar cuadre para enviar a Oficina</button>
+    <button class="btn" onclick="document.getElementById('cfgModal').showModal()">Configurar conexión Supabase</button>
+  </section>
+</main>
+
+<nav class="bottom-nav">
+  <button id="tab-ruta" class="active" onclick="switchTab('ruta')">Ruta activa</button>
+  <button id="tab-oficina" onclick="switchTab('oficina')">Pedidos oficina</button>
+  <button id="tab-cuadre" onclick="switchTab('cuadre')">Cuadre del día</button>
+</nav>
+
+<dialog id="deliverModal">
+  <h3 style="margin:0 0 6px;">Confirmar entrega (Verde)</h3>
+  <p id="delivClientInfo" class="muted" style="margin:0 0 10px; font-size:13px;"></p>
+  <input type="hidden" id="delivOrderId" />
+  <label>Monto cobrado (RD$)</label><input type="number" id="delivAmount" min="0" />
+  <label>Método de pago</label><select id="delivMethod"><option value="efectivo">Efectivo</option><option value="transferencia">Transferencia</option><option value="tarjeta">Tarjeta</option><option value="otro">Otro / Ya pagado</option></select>
+  <label>Foto comprobante (opcional)</label>
+  <input type="file" id="delivPhoto" accept="image/*" capture="environment" class="hidden" onchange="onPhotoSelected(this)" />
+  <input type="file" id="delivGallery" accept="image/*" class="hidden" onchange="onPhotoSelected(this)" />
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+    <button type="button" class="btn" onclick="document.getElementById('delivPhoto').click()">📷 Abrir cámara</button>
+    <button type="button" class="btn" onclick="document.getElementById('delivGallery').click()">🖼️ Galería</button>
+  </div>
+  <div id="delivPhotoPreviewWrap" class="hidden" style="margin-top:8px; display:grid; gap:6px;">
+    <img id="delivPhotoPreview" alt="Vista previa comprobante" style="width:100%; max-height:200px; object-fit:contain; border-radius:10px; border:1px solid var(--border); background:var(--bg);" />
+    <button type="button" class="btn red" style="padding:6px 8px; font-size:12px;" onclick="clearPhotoSelection()">Quitar foto</button>
+  </div>
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:16px;">
+    <button class="btn" onclick="document.getElementById('deliverModal').close()">Cancelar</button>
+    <button class="btn green" id="btnConfirmDeliver" onclick="submitDelivery()">Guardar entrega</button>
+  </div>
+</dialog>
+
+<dialog id="failModal">
+  <h3 style="margin:0 0 6px;">Reportar problema (Rojo)</h3>
+  <p id="failClientInfo" class="muted" style="margin:0 0 10px; font-size:13px;"></p>
+  <input type="hidden" id="failOrderId" />
+  <label>Motivo</label>
+  <select id="failReasonSelect" onchange="document.getElementById('failNote').value = this.value">
+    <option value="Cliente no responde / no estaba">Cliente no responde / no estaba</option>
+    <option value="Cliente pidió reprogramar fecha">Cliente pidió reprogramar fecha</option>
+    <option value="Dirección incompleta / ubicación pendiente">Dirección incompleta / ubicación pendiente</option>
+    <option value="No tenía efectivo / transferencia pendiente">No tenía efectivo / transferencia pendiente</option>
+  </select>
+  <label>Detalle adicional</label><textarea id="failNote" rows="2">Cliente no responde / no estaba</textarea>
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:16px;">
+    <button class="btn" onclick="document.getElementById('failModal').close()">Cancelar</button>
+    <button class="btn red" onclick="submitRedelivery()">Guardar problema</button>
+  </div>
+</dialog>
+
+<dialog id="cfgModal">
+  <h3 style="margin-top:0;">Conexión Supabase</h3>
+  <label>Project URL</label><input id="cfgUrl" />
+  <label>Publishable Key</label><input id="cfgKey" />
+  <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:14px;">
+    <button class="btn" onclick="document.getElementById('cfgModal').close()">Cerrar</button>
+    <button class="btn primary" onclick="saveConfig()">Guardar</button>
+  </div>
+</dialog>
+
+<div id="toast"></div>
+
+<script>
+  const CFG_KEY = 'rutago_sync_cfg_v2', CACHE_KEY = 'rutago_sync_cache_v2', DRIVER_KEY = 'rutago_driver_id', THEME_KEY = 'rutago_driver_theme_v1';
+  const DEFAULT_URL = 'https://ukcljlovbfxvrrcfhmii.supabase.co', DEFAULT_KEY = 'sb_publishable_wvABmECST2hECyP0PdYf_A_JDb854pY';
+  let sb = null, online = false, activeTab = 'ruta', activeSection = 'prioridad';
+  let state = { orders: [], customers: [], payments: [], drivers: [], routeStops: [] };
+  const STATUS_TEXT = { por_imprimir: 'Por imprimir', en_taller: 'En taller', listo: 'Por visitar', en_ruta: 'En camino', entregado: 'Entregado', no_entregado: 'Problema' };
+
+  function applyTheme(theme) {
+    const val = theme || 'marfil';
+    if (val === 'atelier_oscuro') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', val);
+    const sel = document.getElementById('themeSelect'); if (sel) sel.value = val;
+    localStorage.setItem(THEME_KEY, val);
+  }
+  function toast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2800); }
+  function todayKey() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+  function getConfig() { try { const s = JSON.parse(localStorage.getItem(CFG_KEY) || '{}'); return { url: s.url || DEFAULT_URL, key: s.key || DEFAULT_KEY }; } catch { return { url: DEFAULT_URL, key: DEFAULT_KEY }; } }
+  function saveConfig() { localStorage.setItem(CFG_KEY, JSON.stringify({ url: document.getElementById('cfgUrl').value.trim(), key: document.getElementById('cfgKey').value.trim() })); document.getElementById('cfgModal').close(); initApp(); }
+  function setSyncUI(ok, text) { online = ok; document.getElementById('syncDot').className = 'dot ' + (ok ? 'ok' : 'err'); document.getElementById('syncLabel').textContent = text; }
+  function saveCache() { localStorage.setItem(CACHE_KEY, JSON.stringify(state)); }
+  function loadCache() {
+    try { const c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); if (c) state = { ...state, ...c }; } catch {}
+    try {
+      const br = JSON.parse(localStorage.getItem('rutago_bridge_dispatch_v1') || 'null');
+      if (br && Array.isArray(br.orders) && br.orders.length) {
+        const existingIds = new Set((state.orders || []).map(o => String(o.id)));
+        const extraOrders = br.orders.filter(o => !existingIds.has(String(o.id)));
+        if (extraOrders.length) state.orders = [...extraOrders, ...state.orders];
+        const existingCust = new Set((state.customers || []).map(c => String(c.id)));
+        const extraCust = (br.customers || []).filter(c => !existingCust.has(String(c.id)));
+        if (extraCust.length) state.customers = [...extraCust, ...state.customers];
+      }
+    } catch {}
+  }
+
+  async function initApp() {
+    const { url, key } = getConfig();
+    document.getElementById('cfgUrl').value = url; document.getElementById('cfgKey').value = key;
+    loadCache(); render();
+    try {
+      if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+        setSyncUI(false, 'Sin librería');
+        toast('No cargó el script de Supabase');
+        return;
+      }
+      sb = window.supabase.createClient(url, key);
+      await loadAllData();
+      subscribeRealtime();
+    } catch (err) {
+      setSyncUI(false, 'Sin conexión');
+      toast('Error inicio: ' + (err?.message || 'red'));
+    }
+  }
+  async function manualSync() { toast('Sincronizando...'); await loadAllData(); }
+
+  async function loadAllData() {
+    if (!sb) return;
+    const [oRes, cRes, pRes, dRes, rRes] = await Promise.all([
+      sb.from('orders').select('*').order('created_at', { ascending: false }).limit(300),
+      sb.from('customers').select('*'), sb.from('payments').select('*').order('paid_at', { ascending: true }),
+      sb.from('drivers').select('*').order('name'), sb.from('route_stops').select('*').eq('route_date', todayKey()).order('stop_order', { ascending: true })
+    ]);
+    if (oRes.error || cRes.error) { setSyncUI(false, 'Error nube'); return; }
+    state.orders = oRes.data || []; state.customers = cRes.data || []; state.payments = pRes.data || [];
+    state.drivers = (dRes.data || []).filter(d => d.active !== false); state.routeStops = rRes.data || [];
+    saveCache(); setSyncUI(true, 'En vivo (' + state.orders.length + ')'); syncDriverSelector();
+    try {
+      const br = JSON.parse(localStorage.getItem('rutago_bridge_dispatch_v1') || 'null');
+      if (br && Array.isArray(br.orders) && br.orders.length) {
+        const existingIds = new Set((state.orders || []).map(o => String(o.id)));
+        const extraOrders = br.orders.filter(o => !existingIds.has(String(o.id)));
+        if (extraOrders.length) state.orders = [...extraOrders, ...state.orders];
+        const existingCust = new Set((state.customers || []).map(c => String(c.id)));
+        const extraCust = (br.customers || []).filter(c => !existingCust.has(String(c.id)));
+        if (extraCust.length) state.customers = [...extraCust, ...state.customers];
+        const existingPay = new Set((state.payments || []).map(p => String(p.id || p.order_id)));
+        const extraPay = (br.payments || []).filter(p => !existingPay.has(String(p.id || p.order_id)));
+        if (extraPay.length) state.payments = [...extraPay, ...state.payments];
+      }
+    } catch {}
+    render();
+  }
+
+  function subscribeRealtime() {
+    if (!sb) return;
+    sb.channel('rutago-live-sync-v2')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, async () => { await loadAllData(); toast('Oficina actualizó pedidos'); })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'route_stops' }, async () => { await loadAllData(); })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'payments' }, async () => { await loadAllData(); })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'drivers' }, async () => { await loadAllData(); toast('Lista de mensajeros actualizada'); })
+      .subscribe();
+  }
+
+  function syncDriverSelector() {
+    const sel = document.getElementById('driverSelect');
+    const saved = localStorage.getItem(DRIVER_KEY) || 'all';
+    sel.innerHTML = ['<option value="all">Todos los mensajeros</option>'].concat(state.drivers.map(d => `<option value="${d.id}">${d.name}</option>`)).join('');
+    if (saved && saved !== 'all' && [...sel.options].some(o => o.value === saved)) sel.value = saved; else if (saved === 'all') sel.value = 'all';
+    else sel.value = 'all';
+    updateHeaderDriver();
+  }
+  function onDriverChange() { localStorage.setItem(DRIVER_KEY, document.getElementById('driverSelect').value); updateHeaderDriver(); render(); }
+  function updateHeaderDriver() {
+    const val = document.getElementById('driverSelect').value;
+    const drv = state.drivers.find(d => String(d.id) === String(val));
+    document.getElementById('driverHeaderName').textContent = drv ? drv.name : 'RutaGo Mensajero';
+    document.getElementById('driverHeaderSub').textContent = drv?.phone ? `Tel: ${drv.phone}` : 'Sincronizado con Oficina';
+  }
+
+  function getOrders() {
+    const custMap = Object.fromEntries(state.customers.map(c => [c.id, c]));
+    const payMap = {}; state.payments.forEach(p => { payMap[p.order_id] = (payMap[p.order_id] || 0) + Number(p.amount || 0); });
+    const stopMap = Object.fromEntries(state.routeStops.map(s => [s.order_id, s.stop_order]));
+    return state.orders.map(o => {
+      const c = custMap[o.customer_id] || {}, notes = o.production_notes || '';
+      const isAgency = /\[ENVIO\]/i.test(notes), agMatch = notes.match(/\[AGENCIA:([^\]]+)\]/i);
+      const paid = payMap[o.id] || 0, total = Number(o.total_amount || 0);
+      const receiptMatch = notes.match(/\[COMPROBANTE_URL:([^\]]+)\]/i);
+      const deliveryMatch = notes.match(/\[RUTAGO_ENTREGA:([^\]]+)\]/i);
+      const orderPayments = state.payments.filter(p => String(p.order_id) === String(o.id));
+      const lastPayment = orderPayments.length ? orderPayments[orderPayments.length - 1] : null;
+      const deliveredAt = deliveryMatch ? deliveryMatch[1].trim() : (lastPayment?.paid_at || o.updated_at || o.created_at || '');
+      const cleanNotes = notes.replace(/\[(ENVIO|AGENCIA:[^\]]+|RUTA_RUTAGO:[^\]]+|REENTREGA:[^\]]+|COMPROBANTE_URL:[^\]]+|RUTAGO_ENTREGA:[^\]]+)\]/gi, '').replace(/\[RUTAGO_COBRO\][^\n]*/g, '').trim();
+      return { ...o, customerName: c.name || 'Cliente', customerPhone: c.phone || '', sector: c.sector || '', address: c.address || '', reference: c.reference || '', isAgency, agency: agMatch ? agMatch[1].trim() : (isAgency ? 'Agencia por confirmar' : ''), paid, balance: Math.max(0, total - paid), stopOrder: stopMap[o.id] || 999, cleanNotes, receiptUrl: receiptMatch ? receiptMatch[1].trim() : '', lastMethod: lastPayment?.method || '', deliveredAt };
+    });
+  }
+
+  function cleanPhone(raw) { const d = String(raw || '').replace(/\D/g, ''); return !d ? '' : (d.length === 10 ? '1' + d : d); }
+  function buildNavQuery(o) { return (o.plus_code && o.plus_code.trim()) ? o.plus_code.trim() : [o.address, o.sector, 'Santo Domingo, República Dominicana'].filter(Boolean).join(', '); }
+  function openWaze(id) { const o = getOrders().find(x => String(x.id) === String(id)); if (o) window.open(`https://www.waze.com/ul?q=${encodeURIComponent(buildNavQuery(o))}&navigate=yes`, '_blank'); }
+  function openMaps(id) { const o = getOrders().find(x => String(x.id) === String(id)); if (o) window.open(`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(buildNavQuery(o))}&travelmode=driving`, '_blank'); }
+
+  async function setOrderStatusSync(id, status) {
+    if (!online || !sb) { toast('Sin conexión'); return; }
+    const driverId = document.getElementById('driverSelect').value;
+    const payload = { status };
+    if (status === 'en_ruta' && driverId && driverId !== 'all') payload.assigned_driver_id = driverId;
+    const { error } = await sb.from('orders').update(payload).eq('id', id);
+    if (error) { toast('Error: ' + error.message); return; }
+    await loadAllData(); toast('Actualizado: ' + (STATUS_TEXT[status] || status));
+  }
+
+
+  let selectedPhotoFile = null;
+  function onPhotoSelected(input) {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    selectedPhotoFile = file;
+    const url = URL.createObjectURL(file);
+    const img = document.getElementById('delivPhotoPreview');
+    const wrap = document.getElementById('delivPhotoPreviewWrap');
+    if (img) img.src = url;
+    if (wrap) wrap.classList.remove('hidden');
+  }
+  function clearPhotoSelection() {
+    selectedPhotoFile = null;
+    const c = document.getElementById('delivPhoto'); if (c) c.value = '';
+    const g = document.getElementById('delivGallery'); if (g) g.value = '';
+    const wrap = document.getElementById('delivPhotoPreviewWrap'); if (wrap) wrap.classList.add('hidden');
+    const img = document.getElementById('delivPhotoPreview'); if (img) img.removeAttribute('src');
+  }
+
+  function openDeliverModal(id) {
+    const o = getOrders().find(x => String(x.id) === String(id)); if (!o) return;
+    document.getElementById('delivOrderId').value = o.id;
+    document.getElementById('delivClientInfo').textContent = `${o.customerName} · Pendiente: RD$${o.balance.toLocaleString()}`;
+    document.getElementById('delivAmount').value = o.balance;
+    document.getElementById('delivMethod').value = o.balance > 0 ? 'efectivo' : 'otro';
+    clearPhotoSelection();
+    document.getElementById('deliverModal').showModal();
+  }
+
+  async function submitDelivery() {
+    const id = document.getElementById('delivOrderId').value, amount = Number(document.getElementById('delivAmount').value || 0), method = document.getElementById('delivMethod').value;
+    const file = selectedPhotoFile || document.getElementById('delivPhoto').files[0] || document.getElementById('delivGallery').files[0], btn = document.getElementById('btnConfirmDeliver');
+    btn.disabled = true; btn.textContent = 'Guardando...';
+    try {
+      if (!online || !sb) throw new Error('Sin conexión');
+      const cur = await sb.from('orders').select('production_notes').eq('id', id).single();
+      let notes = cur.data?.production_notes || '';
+      let uploadedReceipt = false;
+      if (file) {
+        const ext = (file.name && file.name.split('.').pop()) || 'jpg';
+        const path = `entrega-${id}-${Date.now()}.${ext}`;
+        const up = await sb.storage.from('comprobantes').upload(path, file, { upsert: true, contentType: file.type || 'image/jpeg' });
+        if (up.error) {
+          toast('Aviso: no se subió la foto (' + up.error.message + ')');
+        } else {
+          const pub = sb.storage.from('comprobantes').getPublicUrl(path);
+          if (pub?.data?.publicUrl) {
+            notes += (notes ? '\n' : '') + `[COMPROBANTE_URL:${pub.data.publicUrl}]`;
+            uploadedReceipt = true;
+          }
+        }
+      }
+      const nowIso = new Date().toISOString();
+      if (amount > 0) { const pe = await sb.from('payments').insert({ order_id: id, amount, method, paid_at: nowIso }); if (pe.error) throw pe.error; }
+      notes = notes.replace(/\[RUTAGO_ENTREGA:[^\]]+\]/gi, '').trim();
+      notes += (notes ? '\n' : '') + `[RUTAGO_ENTREGA:${nowIso}]`;
+      const upOrder = await sb.from('orders').update({ status: 'entregado', production_notes: notes }).eq('id', id);
+      if (upOrder.error) throw upOrder.error;
+      document.getElementById('deliverModal').close(); await loadAllData(); toast(uploadedReceipt ? 'Entrega y comprobante guardados' : 'Entrega registrada en verde');
+    } catch (err) { toast('Error: ' + err.message); }
+    finally { btn.disabled = false; btn.textContent = 'Guardar entrega'; }
+  }
+
+  function openFailModal(id) {
+    const o = getOrders().find(x => String(x.id) === String(id)); if (!o) return;
+    document.getElementById('failOrderId').value = o.id;
+    document.getElementById('failClientInfo').textContent = `${o.customerName} · ${o.isAgency ? o.agency : o.sector}`;
+    document.getElementById('failModal').showModal();
+  }
+
+  async function submitRedelivery() {
+    const id = document.getElementById('failOrderId').value, reason = document.getElementById('failNote').value.trim();
+    if (!online || !sb) { toast('Sin conexión'); return; }
+    const cur = await sb.from('orders').select('production_notes').eq('id', id).single();
+    let notes = (cur.data?.production_notes || '').trim() + `\n[REENTREGA:${todayKey()}] ${reason}`;
+    const { error } = await sb.from('orders').update({ status: 'no_entregado', production_notes: notes }).eq('id', id);
+    if (error) { toast('Error: ' + error.message); return; }
+    document.getElementById('failModal').close(); await loadAllData(); toast('Marcado en rojo');
+  }
+
+  function renderStopCard(o, idx) {
+    const waNum = cleanPhone(o.customerPhone);
+    const waMsg = encodeURIComponent(o.isAgency ? `Hola ${o.customerName}, tu pedido va por ${o.agency} hacia ${o.address || 'el interior'}.` : `Hola ${o.customerName}, voy en camino con tu pedido.`);
+    const dims = (o.width_cm && o.height_cm) ? `${o.width_cm}×${o.height_cm}cm` : '';
+    const infoBox = o.isAgency
+      ? `<div class="info-box"><div>📦 <b>${o.agency}</b> · <b>${o.address || 'Sin destino'}</b></div><div>👤 ${o.customerName} ${o.customerPhone ? `· ${o.customerPhone}` : ''}</div><div>🖼️ ${o.item_type} ${dims} ${o.frame_type || ''}</div>${o.cleanNotes ? `<div class="muted">📝 ${o.cleanNotes}</div>` : ''}</div>`
+      : `<div class="info-box"><div>📍 <b>${o.sector || 'Local'}</b> — ${o.address}</div>${o.reference ? `<div class="muted">🧭 ${o.reference}</div>` : ''}${o.plus_code ? `<div class="muted">📌 ${o.plus_code}</div>` : ''}<div>🖼️ ${o.item_type} ${dims} ${o.frame_type || ''}</div>${o.cleanNotes ? `<div class="muted">📝 ${o.cleanNotes}</div>` : ''}</div>`;
+    const navButtons = o.isAgency
+      ? `<div class="nav-grid agency-grid"><a class="act-btn wa" href="${waNum ? `https://wa.me/${waNum}?text=${waMsg}` : '#'}" target="_blank">💬 WhatsApp</a><a class="act-btn" href="${o.customerPhone ? `tel:${o.customerPhone}` : '#'}">📞 Llamar</a></div>`
+      : `<div class="nav-grid"><button class="act-btn waze" onclick="openWaze('${o.id}')">🚙 Waze</button><button class="act-btn maps" onclick="openMaps('${o.id}')">📍 Maps</button><a class="act-btn wa" href="${waNum ? `https://wa.me/${waNum}?text=${waMsg}` : '#'}" target="_blank">💬 WA</a><a class="act-btn" href="${o.customerPhone ? `tel:${o.customerPhone}` : '#'}">📞 Llamar</a></div>`;
+    return `
+      <div class="stop-card st-card-${o.status}">
+        <div class="stop-head">
+          <div><span class="badge ${o.isAgency ? 'badge-agency' : `st-${o.status}`}">${idx !== null ? `#${idx + 1} · ` : ''}${o.isAgency ? `INTERIOR · ${o.agency}` : (STATUS_TEXT[o.status] || o.status)}</span><div class="client-name">${o.customerName}</div></div>
+          <div class="money-pill ${o.balance === 0 ? 'paid' : ''}">${o.balance > 0 ? `RD$${o.balance.toLocaleString()}` : 'PAGADO'}</div>
+        </div>
+        ${infoBox} ${navButtons}
+        <div class="semaforo-grid">
+          <button class="btn gray ${o.status === 'listo' ? 'selected-state' : ''}" onclick="setOrderStatusSync('${o.id}','listo')">⚪ Visitar</button>
+          <button class="btn yellow ${o.status === 'en_ruta' ? 'selected-state' : ''}" onclick="setOrderStatusSync('${o.id}','en_ruta')">🟡 Camino</button>
+          <button class="btn green ${o.status === 'entregado' ? 'selected-state' : ''}" onclick="openDeliverModal('${o.id}')">🟢 Listo</button>
+          <button class="btn red ${o.status === 'no_entregado' ? 'selected-state' : ''}" onclick="openFailModal('${o.id}')">🔴 Fallo</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function switchSection(sec) { activeSection = sec; ['prioridad', 'interior', 'locales', 'realizadas'].forEach(n => document.getElementById('sec-' + n).classList.toggle('active', n === sec)); render(); }
+
+  function formatHour(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '';
+    return d.toLocaleTimeString('es-DO', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function renderCompletedCard(o, idx) {
+    const dims = (o.width_cm && o.height_cm) ? `${o.width_cm}×${o.height_cm}cm` : '';
+    const hour = formatHour(o.deliveredAt);
+    const isFail = o.status === 'no_entregado';
+    return `
+      <div class="stop-card st-card-${o.status}">
+        <div class="stop-head">
+          <div>
+            <span class="badge ${isFail ? 'st-no_entregado' : 'st-entregado'}">#${idx + 1} · ${isFail ? 'FALLO / REENTREGA' : 'ENTREGADO'}</span>
+            <span class="badge ${o.isAgency ? 'badge-agency' : 'st-listo'}" style="margin-left:4px;">${o.isAgency ? `AGENCIA · ${o.agency}` : 'LOCAL'}</span>
+            <div class="client-name">${o.customerName}</div>
+          </div>
+          <div class="money-pill ${o.balance === 0 ? 'paid' : ''}">${isFail ? 'PENDIENTE' : (o.paid > 0 ? `COBRADO RD$${o.paid.toLocaleString()}` : 'PAGADO')}</div>
+        </div>
+        <div class="done-meta">
+          ${hour ? `<span class="done-chip">🕒 ${hour}</span>` : ''}
+          <span class="done-chip">${o.isAgency ? `📦 ${o.agency} · ${o.address || 'Interior'}` : `📍 ${o.sector || 'Local'} · ${o.address || ''}`}</span>
+          <span class="done-chip">🖼️ ${o.item_type} ${dims}</span>
+          ${o.lastMethod && !isFail ? `<span class="done-chip">💳 ${o.lastMethod}</span>` : ''}
+          ${o.receiptUrl ? `<a class="receipt-link" href="${o.receiptUrl}" target="_blank">🧾 Ver comprobante</a>` : ''}
+        </div>
+        ${o.cleanNotes ? `<div class="muted" style="font-size:12.5px;">📝 ${o.cleanNotes}</div>` : ''}
+      </div>
+    `;
+  }
+  function switchTab(t) { activeTab = t; ['ruta', 'oficina', 'cuadre'].forEach(n => { document.getElementById('view-' + n).classList.toggle('hidden', n !== t); document.getElementById('tab-' + n).classList.toggle('active', n === t); }); render(); }
+
+  function copyShiftReport() {
+    const orders = getOrders(), today = todayKey(), paymentsToday = state.payments.filter(p => (p.paid_at || '').startsWith(today));
+    const cash = paymentsToday.filter(p => p.method === 'efectivo').reduce((s, p) => s + Number(p.amount || 0), 0);
+    const trans = paymentsToday.filter(p => p.method === 'transferencia').reduce((s, p) => s + Number(p.amount || 0), 0);
+    navigator.clipboard.writeText(`*CUADRE MENSAJERO · ${today}*\nEntregados: ${orders.filter(o => o.status === 'entregado').length}\nEfectivo: RD$${cash.toLocaleString()}\nTransferencias: RD$${trans.toLocaleString()}`);
+    toast('Cuadre copiado');
+  }
+
+  function render() {
+    const all = getOrders(), selectedDrv = document.getElementById('driverSelect').value, scope = document.getElementById('scopeSelect').value;
+    const routeOrders = all.filter(o => {
+      if (scope === 'mis_ruta') return ['listo', 'en_ruta'].includes(o.status);
+      if (scope === 'todos_oficina') return o.status !== 'entregado';
+      if (scope === 'hoy_completados') return ['entregado', 'no_entregado'].includes(o.status);
+      return true;
+    }).sort((a, b) => a.stopOrder - b.stopOrder);
+
+    const agencyOrders = routeOrders.filter(o => o.isAgency), localOrders = routeOrders.filter(o => !o.isAgency);
+    document.getElementById('statsBar').innerHTML = `
+      <div class="stat"><span>⚪ Visitar</span><strong>${all.filter(o => o.status === 'listo').length}</strong></div>
+      <div class="stat"><span>🟡 Camino</span><strong>${all.filter(o => o.status === 'en_ruta').length}</strong></div>
+      <div class="stat"><span>🟢 Listos</span><strong>${all.filter(o => o.status === 'entregado').length}</strong></div>
+      <div class="stat"><span>🔴 Fallos</span><strong>${all.filter(o => o.status === 'no_entregado').length}</strong></div>
+    `;
+    const today = todayKey();
+    const completedOrders = all
+      .filter(o => ['entregado', 'no_entregado'].includes(o.status))
+      .sort((a, b) => new Date(b.deliveredAt || 0) - new Date(a.deliveredAt || 0));
+    const deliveredLocal = completedOrders.filter(o => o.status === 'entregado' && !o.isAgency);
+    const deliveredAgency = completedOrders.filter(o => o.status === 'entregado' && o.isAgency);
+    const failedOrders = completedOrders.filter(o => o.status === 'no_entregado');
+
+    const agencyBlock = `<div class="group-banner"><span>1. Interior / Agencias (${agencyOrders.length})</span><span>Primero</span></div>` + (agencyOrders.length ? agencyOrders.map((o, i) => renderStopCard(o, i)).join('') : `<div class="stop-card"><span class="muted">Sin envíos al interior.</span></div>`);
+    const localBlock = `<div class="group-banner"><span>2. Locales / Calle (${localOrders.length})</span><span>Con mapa</span></div>` + (localOrders.length ? localOrders.map((o, i) => renderStopCard(o, i)).join('') : `<div class="stop-card"><span class="muted">Sin entregas locales.</span></div>`);
+    const completedBlock = `
+      <div class="done-summary">
+        <div class="done-box"><small>Entregas locales hechas</small><strong>${deliveredLocal.length}</strong></div>
+        <div class="done-box"><small>Envíos agencia hechos</small><strong>${deliveredAgency.length}</strong></div>
+      </div>
+      <div class="group-banner"><span>✅ Entregas locales realizadas (${deliveredLocal.length})</span><span>Más recientes</span></div>
+      ${deliveredLocal.length ? deliveredLocal.map((o, i) => renderCompletedCard(o, i)).join('') : `<div class="stop-card"><span class="muted">Aún no hay entregas locales marcadas.</span></div>`}
+      <div class="group-banner"><span>📦 Envíos por agencia realizados (${deliveredAgency.length})</span><span>Más recientes</span></div>
+      ${deliveredAgency.length ? deliveredAgency.map((o, i) => renderCompletedCard(o, i)).join('') : `<div class="stop-card"><span class="muted">Aún no hay envíos por agencia marcados.</span></div>`}
+      ${failedOrders.length ? `<div class="group-banner"><span>🔴 Fallos / Reentregas (${failedOrders.length})</span><span>Pendientes</span></div>` + failedOrders.map((o, i) => renderCompletedCard(o, i)).join('') : ''}
+    `;
+
+    if (activeSection === 'interior') document.getElementById('routeSections').innerHTML = agencyBlock;
+    else if (activeSection === 'locales') document.getElementById('routeSections').innerHTML = localBlock;
+    else if (activeSection === 'realizadas') document.getElementById('routeSections').innerHTML = completedBlock;
+    else document.getElementById('routeSections').innerHTML = agencyBlock + localBlock + (completedOrders.length ? `<div class="group-banner"><span>📋 Realizadas hoy (${completedOrders.length})</span><span>Organizadas</span></div>` + completedBlock : '');
+
+    const q = (document.getElementById('officeSearch')?.value || '').toLowerCase();
+    const officeFiltered = all.filter(o => !q ? o.status !== 'entregado' : [o.customerName, o.customerPhone, o.sector, o.address, o.agency].join(' ').toLowerCase().includes(q));
+    document.getElementById('officeList').innerHTML = officeFiltered.length ? officeFiltered.map(o => renderStopCard(o, null)).join('') : `<div class="stop-card"><span class="muted">Sin resultados.</span></div>`;
+
+    const paymentsToday = state.payments.filter(p => (p.paid_at || '').startsWith(today));
+    const cash = paymentsToday.filter(p => p.method === 'efectivo').reduce((s, p) => s + Number(p.amount || 0), 0);
+    const trans = paymentsToday.filter(p => p.method === 'transferencia').reduce((s, p) => s + Number(p.amount || 0), 0);
+    const delivAll = all.filter(o => o.status === 'entregado');
+    const delivLocCount = delivAll.filter(o => !o.isAgency).length;
+    const delivAgCount = delivAll.filter(o => o.isAgency).length;
+    document.getElementById('cashSummaryCard').innerHTML = `<h3 style="margin:0;">Resumen (${today})</h3><div class="info-box"><div>💵 Efectivo: <b>RD$${cash.toLocaleString()}</b></div><div>🏦 Transferencias: <b>RD$${trans.toLocaleString()}</b></div><div>✅ Entregados total: <b>${delivAll.length}</b> (Locales: <b>${delivLocCount}</b> · Agencias: <b>${delivAgCount}</b>)</div></div>`;
+  }
+
+  applyTheme(localStorage.getItem(THEME_KEY) || 'marfil');
+  initApp();
+  setInterval(() => { if (sb && document.visibilityState === 'visible') loadAllData(); }, 15000);
+</script>
+</body>
+</html>
